@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSC CGL 2028 Exam Centre</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:#e8edf7;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#151d30;padding:18px 5%;
+ display:flex;justify-content:space-between;align-items:center;
+ border-bottom:1px solid #29334a;gap:12px;flex-wrap:wrap
+}
+h1{font-size:20px;margin:0}
+.muted{color:#9aa8bf;font-size:13px}
+.container{max-width:1100px;margin:25px auto;padding:0 15px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.stat{
+ background:#151d30;padding:14px;border-radius:10px;
+ flex:1;min-width:120px;border:1px solid #29334a
+}
+.stat strong{display:block;font-size:21px;margin-top:6px}
+.layout{display:grid;grid-template-columns:1fr 260px;gap:18px}
+.panel{
+ background:#151d30;border:1px solid #29334a;
+ border-radius:12px;padding:20px
+}
+.question-top{display:flex;justify-content:space-between;gap:10px}
+.question{font-size:19px;line-height:1.6;margin:25px 0}
+.option{
+ display:flex;gap:12px;align-items:center;
+ padding:14px;margin:10px 0;border:1px solid #34415a;
+ border-radius:9px;cursor:pointer
+}
+.option:hover{background:#202d45}
+.option.selected{border-color:#60a5fa;background:#172e4b}
+.option input{accent-color:#60a5fa}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+button{
+ background:#2563eb;color:white;border:0;padding:12px 16px;
+ border-radius:8px;cursor:pointer;font-weight:bold
+}
+button:hover{filter:brightness(1.15)}
+button.secondary{background:#334155}
+button.review{background:#a16207}
+button.danger{background:#dc2626}
+button:disabled{opacity:.4;cursor:not-allowed}
+.palette{
+ display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:15px
+}
+.palette button{padding:10px 0;background:#334155}
+.palette button.answered{background:#15803d}
+.palette button.marked{background:#a16207}
+.palette button.current{outline:2px solid white}
+.legend{font-size:12px;color:#aab6ca;line-height:2}
+.timer{font-size:20px;color:#fbbf24;font-weight:bold}
+.hidden{display:none!important}
+.result{text-align:center;padding:30px 10px}
+.score{font-size:48px;color:#60a5fa;font-weight:bold}
+.review-item{
+ padding:15px 0;border-bottom:1px solid #34415a;line-height:1.6
+}
+.correct{color:#4ade80}
+.wrong{color:#f87171}
+@media(max-width:750px){
+ .layout{grid-template-columns:1fr}
+ .question{font-size:17px}
+ header{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <h1>SSC CGL 2028</h1>
+  <div class="muted">PERSONAL ONLINE EXAMINATION CENTRE</div>
+ </div>
+ <div>
+  <div class="muted">TIME REMAINING</div>
+  <div class="timer" id="timer">30:00</div>
+ </div>
+</header>
+
+<div class="container">
+
+<div id="exam">
+
+ <div class="stats">
+  <div class="stat">
+   <span class="muted">Total Questions</span>
+   <strong>25</strong>
+  </div>
+  <div class="stat">
+   <span class="muted">Maximum Marks</span>
+   <strong>50</strong>
+  </div>
+  <div class="stat">
+   <span class="muted">Correct Answer</span>
+   <strong>+2</strong>
+  </div>
+  <div class="stat">
+   <span class="muted">Wrong Answer</span>
+   <strong>-0.50</strong>
+  </div>
+ </div>
+
+ <div class="layout">
+  <main class="panel">
+   <div class="question-top">
+    <span class="muted" id="questionNumber">Question 1 of 25</span>
+    <span class="muted" id="subject">Reasoning</span>
+   </div>
+
+   <div class="question" id="questionText"></div>
+   <div id="options"></div>
+
+   <div class="buttons">
+    <button class="secondary" onclick="previousQuestion()">Previous</button>
+    <button class="review" onclick="toggleReview()">Mark for Review</button>
+    <button onclick="nextQuestion()">Save & Next</button>
+   </div>
+  </main>
+
+  <aside class="panel">
+   <h3>Question Palette</h3>
+   <div class="muted">Click any number to navigate.</div>
+   <div class="palette" id="palette"></div>
+
+   <div class="legend" style="margin-top:15px">
+    🟢 Answered<br>
+    🟡 Marked for Review<br>
+    ⚪ Not Answered<br>
+    🔵 Current Question
+   </div>
+
+   <hr style="border-color:#34415a;margin:20px 0">
+   <div class="muted" id="progress">Answered: 0 / 25</div>
+   <div class="buttons">
+    <button class="danger" style="width:100%" onclick="submitExam(false)">Submit Exam</button>
+   </div>
+  </aside>
+ </div>
+</div>
+
+<div id="result" class="panel hidden">
+ <div class="result">
+  <h2>Examination Completed!</h2>
+  <div class="muted">Your SSC CGL Practice Result</div>
+  <div class="score" id="finalScore">0 / 50</div>
+  <h3 id="percentage"></h3>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><span class="muted">Correct</span><strong id="correctCount"></strong></div>
+  <div class="stat"><span class="muted">Incorrect</span><strong id="wrongCount"></strong></div>
+  <div class="stat"><span class="muted">Unattempted</span><strong id="skipCount"></strong></div>
+  <div class="stat"><span class="muted">Accuracy</span><strong id="accuracy"></strong></div>
+ </div>
+
+ <h3>Answer Key & Explanations</h3>
+ <div id="answerReview"></div>
+ <div class="buttons">
+  <button onclick="location.reload()">Take Test Again</button>
+ </div>
+</div>
+
+</div>
+
+<script>
+const questions = [
+{
+s:"Reasoning",q:"Find the next number: 2, 4, 8, 16, ?",o:["24","30","32","36"],a:2,e:"Each number is multiplied by 2. Next = 16 × 2 = 32."
+},
+{
+s:"Reasoning",q:"Book is related to Reading in the same way as Food is related to:",o:["Cooking","Eating","Buying","Serving"],a:1,e:"A book is read and food is eaten."
+},
+{
+s:"Reasoning",q:"Find the odd one out.",o:["Square","Triangle","Circle","Rectangle"],a:2,e:"Circle has no straight sides; the others are polygons."
+},
+{
+s:"Reasoning",q:"If CAT is coded as DBU, then DOG is coded as:",o:["EPH","EOG","DPH","FPH"],a:0,e:"Each letter moves one step forward: D→E, O→P, G→H."
+},
+{
+s:"Reasoning",q:"A is the brother of B. B is the sister of C. How is A related to C?",o:["Sister","Brother","Father","Uncle"],a:1,e:"A is male and is a sibling of C, so A is C's brother."
+},
+{
+s:"Maths",q:"What is 25% of 240?",o:["40","50","60","70"],a:2,e:"240 × 25/100 = 60."
+},
+{
+s:"Maths",q:"Find the HCF of 24 and 36.",o:["6","8","12","18"],a:2,e:"The highest common factor of 24 and 36 is 12."
+},
+{
+s:"Maths",q:"Simplify: 15 + 5 × 4",o:["80","35","40","60"],a:1,e:"Multiplication first: 15 + 20 = 35."
+},
+{
+s:"Maths",q:"The ratio 2:3 is equivalent to:",o:["4:5","6:9","8:10","10:12"],a:1,e:"Multiplying both terms by 3 gives 6:9."
+},
+{
+s:"Maths",q:"A number is increased from 80 to 100. Find the percentage increase.",o:["20%","25%","30%","15%"],a:1,e:"Increase = 20. Percentage = 20/80 × 100 = 25%."
+},
+{
+s:"English",q:"Choose the synonym of 'Abundant'.",o:["Scarce","Plentiful","Little","Empty"],a:1,e:"Abundant means available in large quantities; plentiful."
+},
+{
+s:"English",q:"Choose the antonym of 'Ancient'.",o:["Old","Historic","Modern","Traditional"],a:2,e:"Modern is the opposite of ancient."
+},
+{
+s:"English",q:"Identify the noun: 'Honesty is the best policy.'",o:["Best","Honesty","The","Is"],a:1,e:"Honesty is an abstract noun."
+},
+{
+s:"English",q:"Choose the correct spelling.",o:["Accomodation","Acommodation","Accommodation","Acomodation"],a:2,e:"The correct spelling is Accommodation."
+},
+{
+s:"English",q:"Choose the correct sentence.",o:["He go to school.","He goes to school.","He going school.","He gone school."],a:1,e:"With third-person singular subject 'He', use 'goes'."
+},
+{
+s:"GK",q:"Who was the first President of India?",o:["Jawaharlal Nehru","Dr. Rajendra Prasad","Sardar Patel","Dr. S. Radhakrishnan"],a:1,e:"Dr. Rajendra Prasad was India's first President."
+},
+{
+s:"GK",q:"Which is the largest planet in our Solar System?",o:["Earth","Mars","Jupiter","Saturn"],a:2,e:"Jupiter is the largest planet in the Solar System."
+},
+{
+s:"GK",q:"In which year did the Indian Constitution come into force?",o:["1947","1949","1950","1952"],a:2,e:"The Constitution came into force on 26 January 1950."
+},
+{
+s:"GK",q:"Who founded the Maurya Empire?",o:["Ashoka","Chandragupta Maurya","Bindusara","Harsha"],a:1,e:"Chandragupta Maurya founded the Maurya Empire."
+},
+{
+s:"GK",q:"Which river is known as the Dakshin Ganga?",o:["Krishna","Narmada","Godavari","Kaveri"],a:2,e:"Godavari is popularly called the Dakshin Ganga."
+},
+{
+s:"GK",q:"Which gas is most abundant in Earth's atmosphere?",o:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],a:2,e:"Nitrogen makes up approximately 78% of the atmosphere."
+},
+{
+s:"GK",q:"Who wrote the National Anthem of India?",o:["Bankim Chandra Chatterjee","Rabindranath Tagore","Sarojini Naidu","Subramania Bharati"],a:1,e:"Rabindranath Tagore wrote Jana Gana Mana."
+},
+{
+s:"Maths",q:"What is the square root of 144?",o:["10","11","12","14"],a:2,e:"12 × 12 = 144."
+},
+{
+s:"Reasoning",q:"Complete the series: A, C, E, G, ?",o:["H","I","J","K"],a:1,e:"The series skips one letter each time. Next is I."
+},
+{
+s:"English",q:"Choose the correct plural of 'Criterion'.",o:["Criterions","Criteria","Criterias","Criterion"],a:1,e:"The plural form of criterion is criteria."
+}
+];
+
+let current=0;
+let answers=Array(questions.length).fill(null);
+let marked=Array(questions.length).fill(false);
+let finished=false;
+let timeLeft=30*60;
+let timerInterval;
+
+function render(){
+ const q=questions[current];
+ document.getElementById("questionNumber").textContent=
+ "Question "+(current+1)+" of "+questions.length;
+ document.getElementById("subject").textContent=q.s;
+ document.getElementById("questionText").textContent=q.q;
+
+ const options=document.getElementById("options");
+ options.innerHTML="";
+
+ q.o.forEach((option,index)=>{
+  const label=document.createElement("label");
+  label.className="option"+(answers[current]===index?" selected":"");
+
+  const radio=document.createElement("input");
+  radio.type="radio";
+  radio.name="answer";
+  radio.checked=answers[current]===index;
+
+  radio.addEventListener("change",()=>{
+   answers[current]=index;
+   render();
+  });
+
+  const span=document.createElement("span");
+  span.textContent=String.fromCharCode(65+index)+". "+option;
+
+  label.append(radio,span);
+  options.appendChild(label);
+ });
+
+ renderPalette();
+ updateProgress();
+}
+
+function renderPalette(){
+ const palette=document.getElementById("palette");
+ palette.innerHTML="";
+
+ questions.forEach((q,i)=>{
+  const btn=document.createElement("button");
+  btn.textContent=i+1;
+
+  if(answers[i]!==null)btn.classList.add("answered");
+  if(marked[i])btn.classList.add("marked");
+  if(i===current)btn.classList.add("current");
+
+  btn.onclick=()=>{current=i;render()};
+  palette.appendChild(btn);
+ });
+}
+
+function updateProgress(){
+ const count=answers.filter(a=>a!==null).length;
+ document.getElementById("progress").textContent=
+ "Answered: "+count+" / "+questions.length;
+}
+
+function nextQuestion(){
+ if(current<questions.length-1){
+  current++;
+  render();
+ }
+}
+
+function previousQuestion(){
+ if(current>0){
+  current--;
+  render();
+ }
+}
+
+function toggleReview(){
+ marked[current]=!marked[current];
+ renderPalette();
+}
+
+function startTimer(){
+ timerInterval=setInterval(()=>{
+  if(finished)return;
+  timeLeft--;
+
+  const min=Math.floor(timeLeft/60);
+  const sec=timeLeft%60;
+  document.getElementById("timer").textContent=
+  String(min).padStart(2,"0")+":"+
+  String(sec).padStart(2,"0");
+
+  if(timeLeft<=0){
+   clearInterval(timerInterval);
+   submitExam(true);
+  }
+ },1000);
+}
+
+function submitExam(auto){
+ if(finished)return;
+
+ const unanswered=answers.filter(a=>a===null).length;
+
+ if(!auto){
+  const message="You have "+unanswered+
+  " unanswered questions. Submit your exam?";
+  if(!confirm(message))return;
+ }
+
+ finished=true;
+ clearInterval(timerInterval);
+
+ let correct=0,wrong=0,skip=0;
+
+ questions.forEach((q,i)=>{
+  if(answers[i]===null)skip++;
+  else if(answers[i]===q.a)correct++;
+  else wrong++;
+ });
+
+ const score=correct*2-wrong*0.5;
+ const accuracy=correct+wrong===0?0:
+ (correct/(correct+wrong))*100;
+
+ document.getElementById("exam").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+
+ document.getElementById("finalScore").textContent=
+ score.toFixed(2)+" / 50";
+ document.getElementById("percentage").textContent=
+ "Score: "+(score/50*100).toFixed(1)+"%";
+ document.getElementById("correctCount").textContent=correct;
+ document.getElementById("wrongCount").textContent=wrong;
+ document.getElementById("skipCount").textContent=skip;
+ document.getElementById("accuracy").textContent=
+ accuracy.toFixed(1)+"%";
+
+ const review=document.getElementById("answerReview");
+ review.innerHTML="";
+
+ questions.forEach((q,i)=>{
+  const div=document.createElement("div");
+  div.className="review-item";
+
+  const status=answers[i]===null?"Not Attempted":
+   answers[i]===q.a?"Correct":"Incorrect";
+
+  const statusClass=answers[i]===null?"muted":
+   answers[i]===q.a?"correct":"wrong";
+
+  const heading=document.createElement("strong");
+  heading.textContent="Q"+(i+1)+". "+q.q;
+
+  const resultLine=document.createElement("div");
+  resultLine.className=statusClass;
+  resultLine.textContent=status;
+
+  const yourAnswer=document.createElement("div");
+  yourAnswer.textContent="Your answer: "+
+   (answers[i]===null?"Not Attempted":q.o[answers[i]]);
+
+  const correctAnswer=document.createElement("div");
+  correctAnswer.textContent="Correct answer: "+q.o[q.a];
+
+  const explanation=document.createElement("div");
+  explanation.className="muted";
+  explanation.textContent="Explanation: "+q.e;
+
+  div.append(heading,resultLine,yourAnswer,correctAnswer,explanation);
+  review.appendChild(div);
+ });
+}
+
+render();
+startTimer();
+</script>
+
+</body>
+</html>
